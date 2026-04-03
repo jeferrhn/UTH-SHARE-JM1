@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base application theme. -->
+    <style name="Theme.Proyectofinal" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Colores Institucionales UTH -->
+        <item name="colorPrimary">@color/uth_green</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">@color/uth_gold</item>
+
+        <!-- Background colors -->
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+    </style>
+</resources>

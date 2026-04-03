@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Proyecto-final</string>
+    <string name="splash_title">Proyecto Final</string>
+    <string name="login_title">Login</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Log In</string>
+    <string name="btn_google">Continuar con Google</string>
+    <string name="register_prompt">Don\'t have an account? Register</string>
+    <string name="error_invalid_credentials">Usuario o contraseña incorrectos</string>
+    <string name="error_verify_data">Verifica tus datos</string>
+    <string name="register_title">Register</string>
+    <string name="hint_full_name">Full Name</string>
+    <string name="btn_sign_up">Sign Up</string>
+    <string name="forgot_password_title">Forgot Password</string>
+    <string name="hint_enter_email">Enter your email</string>
+    <string name="btn_send_reset_link">Send Reset Link</string>
+    <string name="pdf_viewer_placeholder">PDF Viewer placeholder</string>
+    <string name="profile_default_name">Nombre del Estudiante</string>
+    <string name="profile_default_email_institutional">estudiante.institucional@uth.hn</string>
+    <string name="profile_default_email_personal">estudiantes@uth.hn</string>
+    <string name="profile_default_phone">+504 0000-0000</string>
+    <string name="permission_camera_denied">Permiso de cámara denegado</string>
+    <string name="error_capture_photo">Error al capturar foto</string>
+    <string name="option_take_photo">Tomar Foto</string>
+    <string name="option_select_gallery">Seleccionar de Galería</string>
+    <string name="option_cancel">Cancelar</string>
+    <string name="dialog_title_change_profile_image">Cambiar Foto de Perfil</string>
+    <!-- Reemplazar con tu WEB CLIENT ID de Firebase Console -> Configuración del proyecto -> Cuentas de servicio -> SDK de Google Admin -->
+    <string name="default_web_client_id">YOUR_WEB_CLIENT_ID_HERE</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Proyectofinal" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Colores Institucionales UTH -->
+        <item name="colorPrimary">@color/uth_green</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">@color/uth_gold</item>
+
+        <!-- Background colors -->
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+
+        <!-- Configuración de Pantalla de Carga Nativa (Exclusivo para Android 12+) -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="android:windowSplashScreenBackground">@android:color/white</item>
+    </style>
+</resources>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTH | Panel Administrativo</title>
+    <link rel="icon" type="image/png" href="https://firebasestorage.googleapis.com/v0/b/jmartinez-a6f30.firebasestorage.app/o/uth.png?alt=media&token=113b676e-87b0-4d93-a552-295dda3c60fb">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { uth: { green: '#1b5e20', gold: '#ffc107', dark: '#121212' } } } }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s; }
+        .uth-green { background-color: #1b5e20; }
+        #login-section {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)), url('https://firebasestorage.googleapis.com/v0/b/jmartinez-a6f30.firebasestorage.app/o/fondo_web.jpg?alt=media&token=113b676e-87b0-4d93-a552-295dda3c60fb');
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #1b5e20; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-uth-dark overflow-hidden">
+    <!-- LOGIN -->
+    <div id="login-section" class="min-h-screen flex items-center justify-center px-4">
+        <div class="max-w-md w-full bg-white/90 backdrop-blur-md dark:bg-gray-800/90 rounded-xl shadow-2xl overflow-hidden border-b-8 border-green-800">
+            <div class="uth-green p-10 flex flex-col items-center">
+                <img src="https://firebasestorage.googleapis.com/v0/b/jmartinez-a6f30.firebasestorage.app/o/uth.png?alt=media&token=113b676e-87b0-4d93-a552-295dda3c60fb" class="h-24 object-contain">
+            </div>
+            <div class="p-8 text-center">
+                <h2 class="text-2xl font-bold text-green-900 dark:text-white mb-6 uppercase tracking-wider">Acceso Administrativo</h2>
+                <div class="space-y-4">
+                    <input type="email" id="email" placeholder="Correo" class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-green-500">
+                    <input type="password" id="password" placeholder="Clave" class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-green-500">
+                    <button id="login-btn" class="w-full uth-green text-white font-bold py-4 rounded-lg hover:bg-green-900 transition uppercase shadow-lg">Ingresar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL PRINCIPAL -->
+    <div id="admin-section" class="hidden h-screen flex overflow-hidden">
+        <div class="uth-green w-64 text-white flex-shrink-0 flex flex-col shadow-2xl z-20">
+            <div class="p-6 border-b border-green-900 flex justify-center items-center h-28 flex-shrink-0">
+                <img src="https://firebasestorage.googleapis.com/v0/b/jmartinez-a6f30.firebasestorage.app/o/uth.png?alt=media&token=113b676e-87b0-4d93-a552-295dda3c60fb" class="h-16 object-contain">
+            </div>
+            <nav class="flex-1 p-4 space-y-2 mt-4 overflow-y-auto">
+                <button onclick="showPage('users')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-user-shield w-6"></i><span>Usuarios</span></button>
+                <button onclick="showPage('groups')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-users-rectangle w-6"></i><span>Grupos</span></button>
+                <button onclick="showPage('careers')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-graduation-cap w-6"></i><span>Carreras</span></button>
+                <button onclick="showPage('notifications')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-bell w-6"></i><span>Notificaciones</span></button>
+                <button onclick="showPage('profile')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-user-circle w-6"></i><span>Mi Perfil</span></button>
+            </nav>
+            <div class="p-4 border-t border-green-900">
+                <button onclick="auth.signOut()" class="w-full flex items-center justify-center space-x-2 py-3 text-red-300 hover:text-red-100 transition"><i class="fas fa-power-off"></i><span>Salir</span></button>
+            </div>
+        </div>
+
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <header class="bg-white dark:bg-gray-800 shadow-md h-24 flex items-center justify-between px-8 z-10 border-b dark:border-gray-700 flex-shrink-0">
+                <h1 id="page-title" class="text-2xl font-black text-green-900 dark:text-white uppercase tracking-tighter">Gestión</h1>
+                <div class="flex items-center space-x-6">
+                    <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-yellow-400 transition-all">
+                        <i id="theme-icon" class="fas fa-moon"></i>
+                    </button>
+                    <span id="admin-name" class="text-sm font-bold text-green-900 dark:text-white">Admin</span>
+                    <div id="header-profile-img" class="h-12 w-12 rounded-xl uth-gold flex items-center justify-center text-green-900 font-black shadow-inner overflow-hidden border dark:border-gray-600">A</div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-8 bg-gray-50 dark:bg-uth-dark">
+                <!-- USUARIOS -->
+                <div id="page-users" class="space-y-8">
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border-t-8 border-green-700 max-w-4xl mx-auto">
+                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase">Editar Miembros</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" id="reg-name" placeholder="Nombre" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="email" id="reg-email" placeholder="Email" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="password" id="reg-pass" placeholder="Clave (min 6)" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <select id="reg-role" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                                <option value="STUDENT">Estudiante</option>
+                                <option value="ADMIN">Administrador</option>
+                            </select>
+                        </div>
+                        <button onclick="registerUserManual()" id="reg-btn" class="mt-4 w-full uth-green text-white font-bold py-3 rounded-xl uppercase">Registrar Nuevo</button>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border dark:border-gray-700 max-w-5xl mx-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-green-800 text-white text-[11px] uppercase tracking-widest sticky top-0">
+                                <tr><th class="px-8 py-5">Nombre</th><th class="px-8 py-5">Email</th><th class="px-8 py-5 text-center">Rol</th><th class="px-8 py-5 text-center">Permisos</th></tr>
+                            </thead>
+                            <tbody id="users-table-body" class="divide-y dark:divide-gray-700 dark:text-gray-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- GRUPOS -->
+                <div id="page-groups" class="hidden max-w-5xl mx-auto space-y-8 pb-10">
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border-t-8 border-green-700">
+                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase">Nuevo Grupo</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <input type="text" id="new-group-name" placeholder="Nombre" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="text" id="new-group-desc" placeholder="Descripción" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="number" id="new-group-limit" placeholder="Límite (2-10)" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                        </div>
+                        <button onclick="createNewGroup()" class="mt-4 w-full uth-green text-white font-black py-3 rounded-xl uppercase transition">Registrar Grupo</button>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border dark:border-gray-700">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-[10px] uppercase tracking-widest sticky top-0">
+                                <tr><th class="px-8 py-4">Nombre</th><th class="px-8 py-4">Descripción</th><th class="px-8 py-4 text-center">Límite</th><th class="px-8 py-4 text-center">Borrar</th></tr>
+                            </thead>
+                            <tbody id="groups-table-body" class="divide-y dark:divide-gray-700 dark:text-gray-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CARRERAS -->
+                <div id="page-careers" class="hidden max-w-4xl mx-auto space-y-8 pb-10">
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border-t-8 border-green-700">
+                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase">Gestionar Carreras</h2>
+                        <input type="text" id="new-career-name" placeholder="Nombre de la Carrera" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none mb-4">
+                        <button onclick="createNewCareer()" class="w-full uth-green text-white font-black py-3 rounded-xl uppercase">Agregar Carrera</button>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border dark:border-gray-700">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-[10px] uppercase tracking-widest sticky top-0">
+                                <tr><th class="px-8 py-4">Carrera</th><th class="px-8 py-4 text-center">Eliminar</th></tr>
+                            </thead>
+                            <tbody id="careers-table-body" class="divide-y divide-gray-50 dark:divide-gray-700 dark:text-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- NOTIFICACIONES -->
+                <div id="page-notifications" class="hidden max-w-4xl mx-auto space-y-8 pb-10">
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border-t-8 border-yellow-500">
+                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase tracking-tighter">Enviar Notificación Push</h2>
+                        <div class="space-y-4">
+                            <input type="text" id="notif-title" placeholder="Título" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <textarea id="notif-body" rows="3" placeholder="Mensaje..." class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none"></textarea>
+                            <div>
+                                <label class="text-[10px] uppercase font-bold text-gray-400">Imagen Adjunta</label>
+                                <input type="file" id="notif-file-input" accept="image/*" class="w-full text-xs dark:text-gray-400 mt-1">
+                            </div>
+                            <button onclick="sendPushNotification()" id="notif-btn" class="w-full bg-yellow-500 text-green-900 font-black py-4 rounded-xl shadow-lg uppercase transition">Enviar a todos</button>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border dark:border-gray-700">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-[10px] uppercase tracking-widest sticky top-0">
+                                <tr><th class="px-8 py-4">Fecha</th><th class="px-8 py-4">Título</th><th class="px-8 py-4">Mensaje</th><th class="px-8 py-4 text-center">Borrar</th></tr>
+                            </thead>
+                            <tbody id="notif-history-body" class="divide-y dark:divide-gray-700 dark:text-gray-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PERFIL -->
+                <div id="page-profile" class="hidden max-w-2xl mx-auto space-y-8 pb-10">
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border-t-8 border-green-700">
+                        <div class="flex flex-col items-center mb-8">
+                            <div id="profile-img-container" class="h-32 w-32 rounded-full uth-gold flex items-center justify-center text-green-900 text-5xl font-black shadow-lg mb-4 overflow-hidden border-4 border-white bg-gray-50">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <h2 class="text-2xl font-bold dark:text-white uppercase tracking-tighter">Mi Perfil</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div><label class="text-[10px] uppercase font-bold text-gray-400">Actualizar Foto</label><input type="file" id="profile-file-input" accept="image/*" class="w-full text-xs dark:text-gray-400 mt-1"></div>
+                            <input type="text" id="profile-name" placeholder="Nombre Completo" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="text" id="profile-phone" placeholder="Teléfono" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <button onclick="updateAdminProfile()" id="profile-btn" class="w-full uth-green text-white font-black py-4 rounded-xl shadow-lg uppercase transition">Guardar Cambios</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL PERMISOS -->
+    <div id="permisos-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl max-w-xs w-full p-8 shadow-2xl">
+            <h3 class="text-xl font-black text-green-900 dark:text-white mb-6 uppercase">Cambiar Rango</h3>
+            <div class="space-y-3">
+                <input type="hidden" id="modal-user-id">
+                <button onclick="updateUserRole('ADMIN')" class="w-full uth-green text-white font-bold py-3 rounded-xl uppercase text-xs">Hacer ADMIN</button>
+                <button onclick="updateUserRole('STUDENT')" class="w-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100 font-bold py-3 rounded-xl uppercase text-xs">Hacer ESTUDIANTE</button>
+                <button onclick="closePermisosModal()" class="w-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 font-bold py-3 rounded-xl uppercase text-xs">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FUNCTION_URL = 'https://sendadminnotification-zbdvahcuwq-uc.a.run.app';
+        const firebaseConfig = {
+            apiKey: "AIzaSyAjauCQYn2liSYlaEq879wO2MZYZi60pbk",
+            authDomain: "jmartinez-a6f30.firebaseapp.com",
+            projectId: "jmartinez-a6f30",
+            storageBucket: "jmartinez-a6f30.firebasestorage.app",
+            messagingSenderId: "616644803879",
+            appId: "1:616644803879:android:50552b276b7d42db727d02"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // AUTH LISTENER
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                db.collection('users').doc(user.uid).onSnapshot(doc => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        if (data.role === 'ADMIN') {
+                            document.getElementById('login-section').classList.add('hidden');
+                            document.getElementById('admin-section').classList.remove('hidden');
+                            document.getElementById('admin-name').innerText = data.name || 'Admin';
+                            if(data.darkMode){ document.documentElement.classList.add('dark'); document.getElementById('theme-icon').className = 'fas fa-sun'; }
+                            else { document.documentElement.classList.remove('dark'); document.getElementById('theme-icon').className = 'fas fa-moon'; }
+                            const imgHtml = (data.profileImageUrl && data.profileImageUrl !== "default")
+                                ? `<img src="${data.profileImageUrl}" class="h-full w-full object-cover">`
+                                : `<span class="font-black text-3xl">${(data.name || 'A')[0].toUpperCase()}</span>`;
+                            document.getElementById('header-profile-img').innerHTML = imgHtml;
+                            const pImg = document.getElementById('profile-img-container');
+                            if(pImg) pImg.innerHTML = imgHtml;
+                            document.getElementById('profile-name').value = data.name || '';
+                            document.getElementById('profile-phone').value = data.phone || '';
+                            loadUsers();
+                        } else { alert('Denegado: Solo admins'); auth.signOut(); }
+                    } else { auth.signOut(); }
+                });
+            } else {
+                document.getElementById('login-section').classList.remove('hidden');
+                document.getElementById('admin-section').classList.add('hidden');
+            }
+        });
+
+        function toggleDarkMode() { const isDark = !document.documentElement.classList.contains('dark'); db.collection('users').doc(auth.currentUser.uid).update({ darkMode: isDark }); }
+        async function uploadFile(file, folder) { const ref = storage.ref().child(`${folder}/${Date.now()}_${file.name}`); const snap = await ref.put(file); return await snap.ref.getDownloadURL(); }
+        function showPage(page) {
+            ['users','groups','careers','notifications','profile'].forEach(p => document.getElementById('page-'+p).classList.add('hidden'));
+            document.getElementById('page-'+page).classList.remove('hidden');
+            const titles = {'users':'Usuarios','groups':'Grupos','careers':'Carreras','notifications':'Notificaciones','profile':'Perfil'};
+            document.getElementById('page-title').innerText = titles[page];
+            if(page === 'groups') loadGroups(); if(page === 'careers') loadCareers(); if(page === 'notifications') loadNotifHistory();
+        }
+
+        // LÓGICA USUARIOS Y PERMISOS
+        function loadUsers() {
+            db.collection('users').onSnapshot(snap => {
+                const tb = document.getElementById('users-table-body'); tb.innerHTML = '';
+                snap.forEach(doc => {
+                    const u = doc.data();
+                    const badge = u.role === 'ADMIN' ? 'bg-indigo-600' : 'bg-green-100 text-green-800';
+                    tb.innerHTML += `<tr>
+                        <td class="px-8 py-5 font-bold">${u.name}</td>
+                        <td class="px-8 py-5 text-xs">${u.email}</td>
+                        <td class="px-8 py-5 text-center"><span class="px-3 py-1 rounded-full text-[9px] font-black uppercase ${badge}">${u.role}</span></td>
+                        <td class="px-8 py-5 text-center flex justify-center space-x-2">
+                            <button onclick="openPermisosModal('${doc.id}')" class="text-green-600 hover:text-green-800"><i class="fas fa-key"></i></button>
+                            <button onclick="deleteUser('${doc.id}')" class="text-red-400"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+                });
+            });
+        }
+        function openPermisosModal(id) { document.getElementById('modal-user-id').value = id; document.getElementById('permisos-modal').classList.remove('hidden'); }
+        function closePermisosModal() { document.getElementById('permisos-modal').classList.add('hidden'); }
+        function updateUserRole(newRole) {
+            const id = document.getElementById('modal-user-id').value;
+            db.collection('users').doc(id).update({ role: newRole }).then(() => {
+                alert("Rango actualizado!");
+                closePermisosModal();
+            });
+        }
+        function deleteUser(id) { if(confirm("¿Borrar usuario?")) db.collection('users').doc(id).delete(); }
+
+        // OTROS CRUD
+        function loadGroups() { db.collection('groups').onSnapshot(snap => { const tb = document.getElementById('groups-table-body'); tb.innerHTML = ''; snap.forEach(doc => { const g = doc.data(); tb.innerHTML += `<tr><td class="px-8 py-5 font-bold">${g.name}</td><td class="px-8 py-5 text-gray-500 text-xs">${g.description || ''}</td><td class="px-8 py-5 text-center font-bold text-green-600">${g.studentLimit || '10'}</td><td class="px-8 py-5 text-center"><button onclick="deleteGroup('${doc.id}')" class="text-red-400"><i class="fas fa-trash"></i></button></td></tr>`; }); }); }
+        function createNewGroup() { const n = document.getElementById('new-group-name').value; const l = document.getElementById('new-group-limit').value; db.collection('groups').add({ name: n, description: document.getElementById('new-group-desc').value, studentLimit: l, membersCount: 0 }); alert("Grupo creado"); }
+        function deleteGroup(id) { if(confirm("¿Borrar?")) db.collection('groups').doc(id).delete(); }
+        function loadCareers() { db.collection('careers').orderBy('name').onSnapshot(snap => { const tb = document.getElementById('careers-table-body'); tb.innerHTML = ''; snap.forEach(doc => { const c = doc.data(); tb.innerHTML += `<tr><td class="px-8 py-4 font-bold dark:text-gray-200">${c.name}</td><td class="px-8 py-4 text-center"><button onclick="deleteCareer('${doc.id}')" class="text-red-400"><i class="fas fa-trash"></i></button></td></tr>`; }); }); }
+        function createNewCareer() { const n = document.getElementById('new-career-name').value.trim(); if(!n) return; db.collection('careers').add({ name: n }); document.getElementById('new-career-name').value = ''; }
+        function deleteCareer(id) { if(confirm("¿Borrar?")) db.collection('careers').doc(id).delete(); }
+
+        async function registerUserManual() {
+            const n = document.getElementById('reg-name').value.trim();
+            const e = document.getElementById('reg-email').value.trim();
+            const p = document.getElementById('reg-pass').value.trim();
+            const r = document.getElementById('reg-role').value;
+            const b = document.getElementById('reg-btn');
+            if(!n || !e || !p) return alert("Faltan datos");
+            b.disabled = true; b.innerText = "PROCESANDO...";
+            try {
+                const tempApp = firebase.initializeApp(firebaseConfig, "Temp" + Date.now());
+                const cred = await tempApp.auth().createUserWithEmailAndPassword(e, p);
+                await db.collection('users').doc(cred.user.uid).set({ id: cred.user.uid, name: n, email: e, role: r, profileImageUrl: "default", darkMode: false });
+                await tempApp.delete();
+                alert("Usuario creado exitosamente!");
+                document.getElementById('reg-name').value=''; document.getElementById('reg-email').value=''; document.getElementById('reg-pass').value='';
+            } catch (err) { alert(err.message); } finally { b.disabled = false; b.innerText = "REGISTRAR NUEVO"; }
+        }
+
+        async function sendPushNotification() {
+            const t = document.getElementById('notif-title').value.trim();
+            const b = document.getElementById('notif-body').value.trim();
+            const file = document.getElementById('notif-file-input').files[0];
+            const btn = document.getElementById('notif-btn');
+            if(!t || !b) return alert("Completa título y mensaje");
+            btn.disabled = true; btn.innerText = "ENVIANDO...";
+            try {
+                let imgUrl = null; if(file) imgUrl = await uploadFile(file, 'notifications');
+                const res = await fetch(FUNCTION_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ title:t, body:b, image:imgUrl, topic:'all_users' }) });
+                if(res.ok) {
+                    const ts = new Date().toISOString().replace('T',' ').substr(0,19);
+                    await db.collection('notifications').add({ title:t, message:b, imageUrl:imgUrl, timestamp:ts });
+                    alert("¡Notificación enviada!");
+                    document.getElementById('notif-title').value=''; document.getElementById('notif-body').value=''; document.getElementById('notif-file-input').value='';
+                }
+            } catch (err) { alert(err.message); } finally { btn.disabled = false; btn.innerText = "ENVIAR A TODOS"; }
+        }
+
+        async function updateAdminProfile() {
+            const btn = document.getElementById('profile-btn');
+            const file = document.getElementById('profile-file-input').files[0];
+            let url = null; btn.disabled = true; btn.innerText = "PROCESANDO...";
+            try {
+                if(file) url = await uploadFile(file, 'profiles');
+                const up = { name: document.getElementById('profile-name').value, phone: document.getElementById('profile-phone').value };
+                if(url) up.profileImageUrl = url;
+                await db.collection('users').doc(auth.currentUser.uid).update(up);
+                alert("¡Perfil actualizado!");
+            } catch (e) { alert(e.message); } finally { btn.disabled = false; btn.innerText = "GUARDAR CAMBIOS"; }
+        }
+
+        document.getElementById('login-btn').onclick = () => {
+            const e = document.getElementById('email').value;
+            const p = document.getElementById('password').value;
+            auth.signInWithEmailAndPassword(e, p).catch(err => alert(err.message));
+        };
+    </script>
+</body>
+</html>
