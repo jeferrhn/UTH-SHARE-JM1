@@ -20,56 +20,73 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.UUID
+import java.util.*
+import java.util.concurrent.TimeUnit
 
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
-    private val db = FirebaseFirestore.getInstance()
+    private val db by lazy { FirebaseFirestore.getInstance() }
+    private val auth by lazy { FirebaseAuth.getInstance() }
+
+    companion object {
+        private const val TAG = "FCM_SERVICE"
+        private const val CHANNEL_ID = "uth_share_channel_high"
+        private const val CHANNEL_NAME = "Notificaciones UTH"
+    }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
-        val title = remoteMessage.data["title"] ?: remoteMessage.notification?.title ?: "UTH Share"
-        val body = remoteMessage.data["message"] ?: remoteMessage.data["body"] ?: remoteMessage.notification?.body ?: ""
-        val imageUrl = remoteMessage.data["image"] ?: remoteMessage.notification?.imageUrl?.toString()
+        val data = remoteMessage.data
+        val notification = remoteMessage.notification
 
-        if (body.isNotEmpty()) {
+        val title = data["title"] ?: notification?.title ?: "UTH Share"
+        val body = data["message"] ?: data["body"] ?: notification?.body ?: ""
+        val imageUrl = data["image"] ?: notification?.imageUrl?.toString()
+
+        if (body.isNotBlank()) {
             showNotification(title, body, imageUrl)
             saveNotificationToFirestore(title, body, imageUrl)
         }
     }
 
     private fun saveNotificationToFirestore(title: String, message: String, imageUrl: String?) {
+        val userId = auth.currentUser?.uid ?: "anonymous"
         val id = UUID.randomUUID().toString()
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
-        val notification = NotificationModel(id = id, title = title, message = message, imageUrl = imageUrl, timestamp = timestamp)
-        db.collection("notifications").document(id).set(notification)
+
+        val notification = NotificationModel(
+            id = id,
+            title = title,
+            message = message,
+            imageUrl = imageUrl,
+            timestamp = timestamp
+        )
+
+
+        db.collection("users").document(userId)
+            .collection("notifications")
+            .document(id)
+            .set(notification)
+            .addOnFailureListener { e -> Log.e(TAG, "Error guardando notificación", e) }
     }
 
     private fun showNotification(title: String, message: String, imageUrl: String?) {
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        createNotificationChannel(notificationManager)
+
         val intent = Intent(this, LoginActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
-        val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE)
-        val channelId = "uth_share_channel_high"
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(channelId, "Notificaciones UTH", NotificationManager.IMPORTANCE_HIGH).apply {
-                enableLights(true)
-                enableVibration(true)
-                setShowBadge(true)
-            }
-            notificationManager.createNotificationChannel(channel)
-        }
-
-        // Cargamos el logo local como Bitmap
         val largeIcon = BitmapFactory.decodeResource(resources, R.drawable.uth)
-
-        val notificationBuilder = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(R.drawable.uth) // Este saldrá blanco/gris por regla de Android
-            .setLargeIcon(largeIcon)    // ESTO hará que se vea el logo a color a la derecha
-            .setColor(ContextCompat.getColor(this, R.color.uth_green)) // Tinte verde para el icono pequeño
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.uth)
+            .setLargeIcon(largeIcon)
+            .setColor(ContextCompat.getColor(this, R.color.uth_green))
             .setContentTitle(title)
             .setContentText(message)
             .setAutoCancel(true)
@@ -77,25 +94,42 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pendingIntent)
 
-        if (!imageUrl.isNullOrEmpty()) {
-            val bigPicture = getBitmapFromUrl(imageUrl)
-            if (bigPicture != null) {
-                notificationBuilder.setStyle(NotificationCompat.BigPictureStyle().bigPicture(bigPicture))
+        imageUrl?.let { url ->
+            getBitmapFromUrl(url)?.let { bitmap ->
+                builder.setStyle(NotificationCompat.BigPictureStyle().bigPicture(bitmap))
             }
         }
 
-        notificationManager.notify(System.currentTimeMillis().toInt(), notificationBuilder.build())
+        notificationManager.notify(System.currentTimeMillis().toInt(), builder.build())
     }
 
-    private fun getBitmapFromUrl(imageUrl: String): Bitmap? {
-        return try {
-            Glide.with(applicationContext).asBitmap().load(imageUrl).submit().get()
-        } catch (e: Exception) { null }
+    private fun createNotificationChannel(manager: NotificationManager) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+                val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH).apply {
+                    enableLights(true)
+                    enableVibration(true)
+                    setShowBadge(true)
+                }
+                manager.createNotificationChannel(channel)
+            }
+        }
+    }
+
+    private fun getBitmapFromUrl(url: String): Bitmap? = try {
+        Glide.with(this)
+            .asBitmap()
+            .load(url)
+            .submit()
+            .get(5, TimeUnit.SECONDS)
+    } catch (e: Exception) {
+        Log.e(TAG, "Error cargando imagen: ${e.message}")
+        null
     }
 
     override fun onNewToken(token: String) {
-        super.onNewToken(token)
-        val userId = FirebaseAuth.getInstance().currentUser?.uid
-        if (userId != null) db.collection("users").document(userId).update("fcmToken", token)
+        auth.currentUser?.uid?.let { userId ->
+            db.collection("users").document(userId).update("fcmToken", token)
+        }
     }
 }

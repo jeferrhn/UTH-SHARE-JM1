@@ -15,7 +15,9 @@ import com.example.proyecto_final.ui.auth.LoginActivity
 
 class ProfileActivity : AppCompatActivity() {
     private lateinit var binding: ActivityProfileBinding
-    private val DEFAULT_USER_ICON = android.R.drawable.ic_menu_report_image
+    
+    // Icono por defecto (Sistema)
+    private val DEFAULT_ICON = android.R.drawable.ic_menu_report_image
 
     private val editProfileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -32,38 +34,34 @@ class ProfileActivity : AppCompatActivity() {
         refreshData()
     }
 
+    // Configuración UI
     private fun setupUI() {
         binding.apply {
             btnEditProfile.setOnClickListener {
-                AuthRepository.getCurrentUser()?.let { user ->
-                    val intent = Intent(this@ProfileActivity, EditProfileActivity::class.java)
-                    editProfileLauncher.launch(intent)
+                AuthRepository.getCurrentUser()?.let {
+                    editProfileLauncher.launch(Intent(this@ProfileActivity, EditProfileActivity::class.java))
                 }
             }
 
             btnAdminPanel.setOnClickListener {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://mobil-application.com/"))
-                startActivity(intent)
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mobil-application.com/")))
             }
 
             btnLogout.setOnClickListener { logout() }
         }
     }
 
+    // Recargar datos
     private fun refreshData() {
-        // Carga inmediata desde caché
         displayUserData()
         
-        // Sincronizar con servidor
         AuthRepository.initializeCurrentUser { success, _ ->
-            if (success) {
-                runOnUiThread { displayUserData() }
-            } else {
-                Toast.makeText(this, "Error de sincronización", Toast.LENGTH_SHORT).show()
-            }
+            if (success) runOnUiThread { displayUserData() }
+            else Toast.makeText(this, "Error de sincronización", Toast.LENGTH_SHORT).show()
         }
     }
 
+    // Mostrar datos
     private fun displayUserData() {
         val user = AuthRepository.getCurrentUser() ?: return
         
@@ -75,24 +73,22 @@ class ProfileActivity : AppCompatActivity() {
             
             btnAdminPanel.visibility = if (user.role == "ADMIN") View.VISIBLE else View.GONE
 
-            if (!user.profileImageUrl.isNullOrEmpty() && user.profileImageUrl != "default") {
-                Glide.with(this@ProfileActivity)
-                    .load(user.profileImageUrl)
-                    .circleCrop()
-                    .placeholder(DEFAULT_USER_ICON)
-                    .into(ivProfilePicture)
-            } else {
-                ivProfilePicture.setImageResource(DEFAULT_USER_ICON)
-            }
+            // Carga de foto con fallback
+            val photo = user.profileImageUrl.takeIf { !it.isNullOrBlank() && it != "default" }
+            Glide.with(this@ProfileActivity)
+                .load(photo ?: DEFAULT_ICON)
+                .circleCrop()
+                .placeholder(DEFAULT_ICON)
+                .into(ivProfilePicture)
         }
     }
 
+    // Cerrar sesión
     private fun logout() {
         AuthRepository.logout(this)
-        val intent = Intent(this, LoginActivity::class.java).apply {
+        startActivity(Intent(this, LoginActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
-        startActivity(intent)
+        })
         finish()
     }
 }

@@ -20,8 +20,8 @@ class EditProfileActivity : AppCompatActivity() {
     private val userRepository = UserRepository()
     private var selectedImageUri: Uri? = null
     
-    // Icono de usuario por defecto (Android System)
-    private val DEFAULT_USER_ICON = android.R.drawable.ic_menu_report_image
+    // Icono por defecto (Sistema)
+    private val DEFAULT_ICON = android.R.drawable.ic_menu_report_image
 
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -55,18 +55,17 @@ class EditProfileActivity : AppCompatActivity() {
             etEditPhoneNumber.setText(user.phone)
             etEditBirthDate.setText(user.birthDate)
 
-            if (!user.profileImageUrl.isNullOrEmpty() && user.profileImageUrl != "default") {
-                Glide.with(this@EditProfileActivity)
-                    .load(user.profileImageUrl)
-                    .circleCrop()
-                    .placeholder(DEFAULT_USER_ICON)
-                    .into(ivEditProfilePicture)
-            } else {
-                ivEditProfilePicture.setImageResource(DEFAULT_USER_ICON)
-            }
+            // Carga de foto con fallback
+            val photo = user.profileImageUrl.takeIf { !it.isNullOrBlank() && it != "default" }
+            Glide.with(this@EditProfileActivity)
+                .load(photo ?: DEFAULT_ICON)
+                .circleCrop()
+                .placeholder(DEFAULT_ICON)
+                .into(ivEditProfilePicture)
         }
     }
 
+    // Selector de fecha
     private fun showDatePicker() {
         val cal = Calendar.getInstance()
         DatePickerDialog(this, { _, y, m, d ->
@@ -74,6 +73,7 @@ class EditProfileActivity : AppCompatActivity() {
         }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
     }
 
+    // Guardar cambios
     private fun saveChanges() {
         val user = AuthRepository.getCurrentUser() ?: return
         setLoading(true)
@@ -98,6 +98,7 @@ class EditProfileActivity : AppCompatActivity() {
         }
     }
 
+    // Actualizar Firestore
     private fun updateFirestore(user: com.example.proyecto_final.data.model.UserModel) {
         userRepository.updateUserProfile(user) { success ->
             if (success) {
@@ -114,6 +115,7 @@ class EditProfileActivity : AppCompatActivity() {
         }
     }
 
+    // Control de carga
     private fun setLoading(isLoading: Boolean) {
         binding.apply {
             btnSaveEditedProfile.isEnabled = !isLoading
