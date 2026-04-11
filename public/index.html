@@ -27,6 +27,10 @@
         }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-thumb { background: #1b5e20; border-radius: 10px; }
+        /* Forzar mayúsculas en las tablas */
+        .uppercase-data td, .uppercase-data th { text-transform: uppercase; }
+        input, textarea, select { text-transform: uppercase; }
+        ::placeholder { text-transform: none; }
     </style>
 </head>
 <body class="bg-gray-50 dark:bg-uth-dark overflow-hidden">
@@ -34,13 +38,13 @@
     <div id="login-section" class="min-h-screen flex items-center justify-center px-4">
         <div class="max-w-md w-full bg-white/90 backdrop-blur-md dark:bg-gray-800/90 rounded-xl shadow-2xl overflow-hidden border-b-8 border-green-800">
             <div class="uth-green p-10 flex flex-col items-center">
-                <img src="https://firebasestorage.googleapis.com/v0/b/jmartinez-a6f30.firebasestorage.app/o/uth.png?alt=media&token=113b676e-87b0-4d93-a552-295dda3c60fb" class="h-24 object-contain">
+                <img src="https://firebasestorage.googleapis.com/v0/b/jmartinez-a6f30.firebasestorage.app/o/uth.png?alt=media&token=113b676e-87b0-4d93-a552-295dda3c60fb" class="h-20 md:h-24 object-contain">
             </div>
             <div class="p-8 text-center">
-                <h2 class="text-2xl font-bold text-green-900 dark:text-white mb-6 uppercase tracking-wider">Acceso Administrativo</h2>
+                <h2 class="text-xl md:text-2xl font-bold text-green-900 dark:text-white mb-6 uppercase tracking-wider">Acceso Administrativo</h2>
                 <div class="space-y-4">
-                    <input type="email" id="email" placeholder="Correo" class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-green-500">
-                    <input type="password" id="password" placeholder="Clave" class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-green-500">
+                    <input type="email" id="email" placeholder="Correo" style="text-transform: none;" class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-green-500">
+                    <input type="password" id="password" placeholder="Clave" style="text-transform: none;" class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-green-500">
                     <button id="login-btn" class="w-full uth-green text-white font-bold py-4 rounded-lg hover:bg-green-900 transition uppercase shadow-lg">Ingresar</button>
                 </div>
             </div>
@@ -48,55 +52,65 @@
     </div>
 
     <!-- PANEL PRINCIPAL -->
-    <div id="admin-section" class="hidden h-screen flex overflow-hidden">
-        <div class="uth-green w-64 text-white flex-shrink-0 flex flex-col shadow-2xl z-20">
+    <div id="admin-section" class="hidden h-screen flex overflow-hidden relative">
+        <!-- Overlay para móvil -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-20 hidden lg:hidden"></div>
+
+        <!-- SIDEBAR -->
+        <div id="sidebar" class="uth-green w-64 text-white flex-shrink-0 flex flex-col shadow-2xl z-30 fixed inset-y-0 left-0 transform -translate-x-full lg:relative lg:translate-x-0 transition duration-300 ease-in-out">
             <div class="p-6 border-b border-green-900 flex justify-center items-center h-28 flex-shrink-0">
                 <img src="https://firebasestorage.googleapis.com/v0/b/jmartinez-a6f30.firebasestorage.app/o/uth.png?alt=media&token=113b676e-87b0-4d93-a552-295dda3c60fb" class="h-16 object-contain">
             </div>
             <nav class="flex-1 p-4 space-y-2 mt-4 overflow-y-auto">
-                <button onclick="showPage('users')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-user-shield w-6"></i><span>Usuarios</span></button>
-                <button onclick="showPage('groups')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-users-rectangle w-6"></i><span>Grupos</span></button>
-                <button onclick="showPage('careers')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-graduation-cap w-6"></i><span>Carreras</span></button>
-                <button onclick="showPage('notifications')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-bell w-6"></i><span>Notificaciones</span></button>
-                <button onclick="showPage('profile')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-user-circle w-6"></i><span>Mi Perfil</span></button>
+                <button onclick="showPage('users')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-user-shield w-6"></i><span>USUARIOS</span></button>
+                <button onclick="showPage('groups')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-users-rectangle w-6"></i><span>GRUPOS</span></button>
+                <button onclick="showPage('careers')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-graduation-cap w-6"></i><span>CARRERAS</span></button>
+                <button onclick="showPage('notifications')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-bell w-6"></i><span>NOTIFICACIONES</span></button>
+                <button onclick="showPage('profile')" class="w-full flex items-center space-x-3 p-4 rounded-xl hover:bg-white/10 transition text-left"><i class="fas fa-user-circle w-6"></i><span>MI PERFIL</span></button>
             </nav>
             <div class="p-4 border-t border-green-900">
-                <button onclick="auth.signOut()" class="w-full flex items-center justify-center space-x-2 py-3 text-red-300 hover:text-red-100 transition"><i class="fas fa-power-off"></i><span>Salir</span></button>
+                <button onclick="auth.signOut()" class="w-full flex items-center justify-center space-x-2 py-3 text-red-300 hover:text-red-100 transition"><i class="fas fa-power-off"></i><span>SALIR</span></button>
             </div>
         </div>
 
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-            <header class="bg-white dark:bg-gray-800 shadow-md h-24 flex items-center justify-between px-8 z-10 border-b dark:border-gray-700 flex-shrink-0">
-                <h1 id="page-title" class="text-2xl font-black text-green-900 dark:text-white uppercase tracking-tighter">Gestión</h1>
-                <div class="flex items-center space-x-6">
+            <!-- HEADER -->
+            <header class="bg-white dark:bg-gray-800 shadow-md h-20 md:h-24 flex items-center justify-between px-4 md:px-8 z-10 border-b dark:border-gray-700 flex-shrink-0">
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 text-green-900 dark:text-white">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 id="page-title" class="text-xl md:text-2xl font-black text-green-900 dark:text-white uppercase tracking-tighter">GESTIÓN</h1>
+                </div>
+                <div class="flex items-center space-x-3 md:space-x-6">
                     <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-yellow-400 transition-all">
                         <i id="theme-icon" class="fas fa-moon"></i>
                     </button>
-                    <span id="admin-name" class="text-sm font-bold text-green-900 dark:text-white">Admin</span>
-                    <div id="header-profile-img" class="h-12 w-12 rounded-xl uth-gold flex items-center justify-center text-green-900 font-black shadow-inner overflow-hidden border dark:border-gray-600">A</div>
+                    <span id="admin-name" class="hidden sm:inline text-sm font-bold text-green-900 dark:text-white uppercase">ADMIN</span>
+                    <div id="header-profile-img" class="h-10 w-10 md:h-12 md:w-12 rounded-xl uth-gold flex items-center justify-center text-green-900 font-black shadow-inner overflow-hidden border dark:border-gray-600">A</div>
                 </div>
             </header>
 
-            <main class="flex-1 overflow-y-auto p-8 bg-gray-50 dark:bg-uth-dark">
+            <main class="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50 dark:bg-uth-dark">
                 <!-- USUARIOS -->
                 <div id="page-users" class="space-y-8">
-                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border-t-8 border-green-700 max-w-4xl mx-auto">
-                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase">Editar Miembros</h2>
+                    <div class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-3xl shadow-xl border-t-8 border-green-700 max-w-4xl mx-auto">
+                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase">EDITAR MIEMBROS</h2>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <input type="text" id="reg-name" placeholder="Nombre" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
-                            <input type="email" id="reg-email" placeholder="Email" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
-                            <input type="password" id="reg-pass" placeholder="Clave (min 6)" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="text" id="reg-name" placeholder="NOMBRE" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="email" id="reg-email" placeholder="EMAIL" style="text-transform: none;" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="password" id="reg-pass" placeholder="CLAVE (MIN 6)" style="text-transform: none;" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
                             <select id="reg-role" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
-                                <option value="STUDENT">Estudiante</option>
-                                <option value="ADMIN">Administrador</option>
+                                <option value="STUDENT">ESTUDIANTE</option>
+                                <option value="ADMIN">ADMINISTRADOR</option>
                             </select>
                         </div>
-                        <button onclick="registerUserManual()" id="reg-btn" class="mt-4 w-full uth-green text-white font-bold py-3 rounded-xl uppercase">Registrar Nuevo</button>
+                        <button onclick="registerUserManual()" id="reg-btn" class="mt-4 w-full uth-green text-white font-bold py-3 rounded-xl uppercase">REGISTRAR NUEVO</button>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border dark:border-gray-700 max-w-5xl mx-auto">
-                        <table class="w-full text-left border-collapse">
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-x-auto border dark:border-gray-700 max-w-5xl mx-auto">
+                        <table class="w-full text-left border-collapse min-w-[600px] uppercase-data">
                             <thead class="bg-green-800 text-white text-[11px] uppercase tracking-widest sticky top-0">
-                                <tr><th class="px-8 py-5">Nombre</th><th class="px-8 py-5">Email</th><th class="px-8 py-5 text-center">Rol</th><th class="px-8 py-5 text-center">Permisos</th></tr>
+                                <tr><th class="px-8 py-5">NOMBRE</th><th class="px-8 py-5">EMAIL</th><th class="px-8 py-5 text-center">ROL</th><th class="px-8 py-5 text-center">ACCIONES</th></tr>
                             </thead>
                             <tbody id="users-table-body" class="divide-y dark:divide-gray-700 dark:text-gray-300"></tbody>
                         </table>
@@ -105,19 +119,19 @@
 
                 <!-- GRUPOS -->
                 <div id="page-groups" class="hidden max-w-5xl mx-auto space-y-8 pb-10">
-                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border-t-8 border-green-700">
-                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase">Nuevo Grupo</h2>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <input type="text" id="new-group-name" placeholder="Nombre" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
-                            <input type="text" id="new-group-desc" placeholder="Descripción" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
-                            <input type="number" id="new-group-limit" placeholder="Límite (2-10)" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                    <div class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-3xl shadow-xl border-t-8 border-green-700">
+                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase">NUEVO GRUPO</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                            <input type="text" id="new-group-name" placeholder="NOMBRE" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="text" id="new-group-desc" placeholder="DESCRIPCIÓN" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="number" id="new-group-limit" placeholder="LÍMITE (2-10)" class="p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
                         </div>
-                        <button onclick="createNewGroup()" class="mt-4 w-full uth-green text-white font-black py-3 rounded-xl uppercase transition">Registrar Grupo</button>
+                        <button onclick="createNewGroup()" class="mt-4 w-full uth-green text-white font-black py-3 rounded-xl uppercase transition">REGISTRAR GRUPO</button>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border dark:border-gray-700">
-                        <table class="w-full text-left">
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-x-auto border dark:border-gray-700">
+                        <table class="w-full text-left min-w-[600px] uppercase-data">
                             <thead class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-[10px] uppercase tracking-widest sticky top-0">
-                                <tr><th class="px-8 py-4">Nombre</th><th class="px-8 py-4">Descripción</th><th class="px-8 py-4 text-center">Límite</th><th class="px-8 py-4 text-center">Borrar</th></tr>
+                                <tr><th class="px-8 py-4">NOMBRE</th><th class="px-8 py-4">DESCRIPCIÓN</th><th class="px-8 py-4 text-center">LÍMITE</th><th class="px-8 py-4 text-center">BORRAR</th></tr>
                             </thead>
                             <tbody id="groups-table-body" class="divide-y dark:divide-gray-700 dark:text-gray-300"></tbody>
                         </table>
@@ -126,15 +140,15 @@
 
                 <!-- CARRERAS -->
                 <div id="page-careers" class="hidden max-w-4xl mx-auto space-y-8 pb-10">
-                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border-t-8 border-green-700">
-                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase">Gestionar Carreras</h2>
-                        <input type="text" id="new-career-name" placeholder="Nombre de la Carrera" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none mb-4">
-                        <button onclick="createNewCareer()" class="w-full uth-green text-white font-black py-3 rounded-xl uppercase">Agregar Carrera</button>
+                    <div class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-3xl shadow-xl border-t-8 border-green-700">
+                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase">GESTIONAR CARRERAS</h2>
+                        <input type="text" id="new-career-name" placeholder="NOMBRE DE LA CARRERA" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none mb-4">
+                        <button onclick="createNewCareer()" class="w-full uth-green text-white font-black py-3 rounded-xl uppercase">AGREGAR CARRERA</button>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border dark:border-gray-700">
-                        <table class="w-full text-left">
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-x-auto border dark:border-gray-700">
+                        <table class="w-full text-left min-w-[400px] uppercase-data">
                             <thead class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-[10px] uppercase tracking-widest sticky top-0">
-                                <tr><th class="px-8 py-4">Carrera</th><th class="px-8 py-4 text-center">Eliminar</th></tr>
+                                <tr><th class="px-8 py-4">CARRERA</th><th class="px-8 py-4 text-center">ACCIONES</th></tr>
                             </thead>
                             <tbody id="careers-table-body" class="divide-y divide-gray-50 dark:divide-gray-700 dark:text-gray-200"></tbody>
                         </table>
@@ -143,22 +157,28 @@
 
                 <!-- NOTIFICACIONES -->
                 <div id="page-notifications" class="hidden max-w-4xl mx-auto space-y-8 pb-10">
-                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border-t-8 border-yellow-500">
-                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase tracking-tighter">Enviar Notificación Push</h2>
+                    <div class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-3xl shadow-xl border-t-8 border-yellow-500">
+                        <h2 class="text-xl font-bold dark:text-white mb-4 uppercase tracking-tighter">ENVIAR NOTIFICACIÓN PUSH</h2>
                         <div class="space-y-4">
-                            <input type="text" id="notif-title" placeholder="Título" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
-                            <textarea id="notif-body" rows="3" placeholder="Mensaje..." class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none"></textarea>
+                            <div class="relative">
+                                <input type="text" id="notif-title" maxlength="50" placeholder="TÍTULO" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                                <span id="title-counter" class="absolute right-3 bottom-1 text-[9px] text-gray-400">0/50</span>
+                            </div>
+                            <div class="relative">
+                                <textarea id="notif-body" maxlength="200" rows="3" placeholder="MENSAJE..." class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none"></textarea>
+                                <span id="body-counter" class="absolute right-3 bottom-1 text-[9px] text-gray-400">0/200</span>
+                            </div>
                             <div>
-                                <label class="text-[10px] uppercase font-bold text-gray-400">Imagen Adjunta</label>
+                                <label class="text-[10px] uppercase font-bold text-gray-400">IMAGEN ADJUNTA</label>
                                 <input type="file" id="notif-file-input" accept="image/*" class="w-full text-xs dark:text-gray-400 mt-1">
                             </div>
-                            <button onclick="sendPushNotification()" id="notif-btn" class="w-full bg-yellow-500 text-green-900 font-black py-4 rounded-xl shadow-lg uppercase transition">Enviar a todos</button>
+                            <button onclick="sendPushNotification()" id="notif-btn" class="w-full bg-yellow-500 text-green-900 font-black py-4 rounded-xl shadow-lg uppercase transition">ENVIAR A TODOS</button>
                         </div>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border dark:border-gray-700">
-                        <table class="w-full text-left text-sm">
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-x-auto border dark:border-gray-700">
+                        <table class="w-full text-left text-sm min-w-[600px] uppercase-data">
                             <thead class="bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-[10px] uppercase tracking-widest sticky top-0">
-                                <tr><th class="px-8 py-4">Fecha</th><th class="px-8 py-4">Título</th><th class="px-8 py-4">Mensaje</th><th class="px-8 py-4 text-center">Borrar</th></tr>
+                                <tr><th class="px-8 py-4">FECHA</th><th class="px-8 py-4">TÍTULO</th><th class="px-8 py-4">MENSAJE</th><th class="px-8 py-4 text-center">BORRAR</th></tr>
                             </thead>
                             <tbody id="notif-history-body" class="divide-y dark:divide-gray-700 dark:text-gray-300"></tbody>
                         </table>
@@ -167,18 +187,18 @@
 
                 <!-- PERFIL -->
                 <div id="page-profile" class="hidden max-w-2xl mx-auto space-y-8 pb-10">
-                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border-t-8 border-green-700">
+                    <div class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-3xl shadow-xl border-t-8 border-green-700">
                         <div class="flex flex-col items-center mb-8">
-                            <div id="profile-img-container" class="h-32 w-32 rounded-full uth-gold flex items-center justify-center text-green-900 text-5xl font-black shadow-lg mb-4 overflow-hidden border-4 border-white bg-gray-50">
+                            <div id="profile-img-container" class="h-28 w-28 md:h-32 md:w-32 rounded-full uth-gold flex items-center justify-center text-green-900 text-5xl font-black shadow-lg mb-4 overflow-hidden border-4 border-white bg-gray-50">
                                 <i class="fas fa-user"></i>
                             </div>
-                            <h2 class="text-2xl font-bold dark:text-white uppercase tracking-tighter">Mi Perfil</h2>
+                            <h2 class="text-2xl font-bold dark:text-white uppercase tracking-tighter">MI PERFIL</h2>
                         </div>
                         <div class="space-y-4">
-                            <div><label class="text-[10px] uppercase font-bold text-gray-400">Actualizar Foto</label><input type="file" id="profile-file-input" accept="image/*" class="w-full text-xs dark:text-gray-400 mt-1"></div>
-                            <input type="text" id="profile-name" placeholder="Nombre Completo" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
-                            <input type="text" id="profile-phone" placeholder="Teléfono" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
-                            <button onclick="updateAdminProfile()" id="profile-btn" class="w-full uth-green text-white font-black py-4 rounded-xl shadow-lg uppercase transition">Guardar Cambios</button>
+                            <div><label class="text-[10px] uppercase font-bold text-gray-400">ACTUALIZAR FOTO</label><input type="file" id="profile-file-input" accept="image/*" class="w-full text-xs dark:text-gray-400 mt-1"></div>
+                            <input type="text" id="profile-name" placeholder="NOMBRE COMPLETO" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <input type="text" id="profile-phone" placeholder="TELÉFONO" class="w-full p-3 bg-gray-50 dark:bg-gray-700 dark:text-white border dark:border-gray-600 rounded-xl outline-none">
+                            <button onclick="updateAdminProfile()" id="profile-btn" class="w-full uth-green text-white font-black py-4 rounded-xl shadow-lg uppercase transition">GUARDAR CAMBIOS</button>
                         </div>
                     </div>
                 </div>
@@ -189,12 +209,12 @@
     <!-- MODAL PERMISOS -->
     <div id="permisos-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div class="bg-white dark:bg-gray-800 rounded-3xl max-w-xs w-full p-8 shadow-2xl">
-            <h3 class="text-xl font-black text-green-900 dark:text-white mb-6 uppercase">Cambiar Rango</h3>
+            <h3 class="text-xl font-black text-green-900 dark:text-white mb-6 uppercase">CAMBIAR RANGO</h3>
             <div class="space-y-3">
                 <input type="hidden" id="modal-user-id">
-                <button onclick="updateUserRole('ADMIN')" class="w-full uth-green text-white font-bold py-3 rounded-xl uppercase text-xs">Hacer ADMIN</button>
-                <button onclick="updateUserRole('STUDENT')" class="w-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100 font-bold py-3 rounded-xl uppercase text-xs">Hacer ESTUDIANTE</button>
-                <button onclick="closePermisosModal()" class="w-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 font-bold py-3 rounded-xl uppercase text-xs">Cerrar</button>
+                <button onclick="updateUserRole('ADMIN')" class="w-full uth-green text-white font-bold py-3 rounded-xl uppercase text-xs">HACER ADMIN</button>
+                <button onclick="updateUserRole('STUDENT')" class="w-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100 font-bold py-3 rounded-xl uppercase text-xs">HACER ESTUDIANTE</button>
+                <button onclick="closePermisosModal()" class="w-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 font-bold py-3 rounded-xl uppercase text-xs">CERRAR</button>
             </div>
         </div>
     </div>
@@ -214,6 +234,14 @@
         const db = firebase.firestore();
         const storage = firebase.storage();
 
+        // Contadores de caracteres
+        document.getElementById('notif-title').addEventListener('input', function() {
+            document.getElementById('title-counter').innerText = this.value.length + '/50';
+        });
+        document.getElementById('notif-body').addEventListener('input', function() {
+            document.getElementById('body-counter').innerText = this.value.length + '/200';
+        });
+
         // AUTH LISTENER
         auth.onAuthStateChanged(user => {
             if (user) {
@@ -223,7 +251,7 @@
                         if (data.role === 'ADMIN') {
                             document.getElementById('login-section').classList.add('hidden');
                             document.getElementById('admin-section').classList.remove('hidden');
-                            document.getElementById('admin-name').innerText = data.name || 'Admin';
+                            document.getElementById('admin-name').innerText = (data.name || 'Admin').toUpperCase();
                             if(data.darkMode){ document.documentElement.classList.add('dark'); document.getElementById('theme-icon').className = 'fas fa-sun'; }
                             else { document.documentElement.classList.remove('dark'); document.getElementById('theme-icon').className = 'fas fa-moon'; }
                             const imgHtml = (data.profileImageUrl && data.profileImageUrl !== "default")
@@ -232,7 +260,7 @@
                             document.getElementById('header-profile-img').innerHTML = imgHtml;
                             const pImg = document.getElementById('profile-img-container');
                             if(pImg) pImg.innerHTML = imgHtml;
-                            document.getElementById('profile-name').value = data.name || '';
+                            document.getElementById('profile-name').value = (data.name || '').toUpperCase();
                             document.getElementById('profile-phone').value = data.phone || '';
                             loadUsers();
                         } else { alert('Denegado: Solo admins'); auth.signOut(); }
@@ -246,12 +274,25 @@
 
         function toggleDarkMode() { const isDark = !document.documentElement.classList.contains('dark'); db.collection('users').doc(auth.currentUser.uid).update({ darkMode: isDark }); }
         async function uploadFile(file, folder) { const ref = storage.ref().child(`${folder}/${Date.now()}_${file.name}`); const snap = await ref.put(file); return await snap.ref.getDownloadURL(); }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
         function showPage(page) {
             ['users','groups','careers','notifications','profile'].forEach(p => document.getElementById('page-'+p).classList.add('hidden'));
             document.getElementById('page-'+page).classList.remove('hidden');
-            const titles = {'users':'Usuarios','groups':'Grupos','careers':'Carreras','notifications':'Notificaciones','profile':'Perfil'};
+            const titles = {'users':'USUARIOS','groups':'GRUPOS','careers':'CARRERAS','notifications':'NOTIFICACIONES','profile':'PERFIL'};
             document.getElementById('page-title').innerText = titles[page];
             if(page === 'groups') loadGroups(); if(page === 'careers') loadCareers(); if(page === 'notifications') loadNotifHistory();
+
+            if (window.innerWidth < 1024) {
+                const sidebar = document.getElementById('sidebar');
+                if (!sidebar.classList.contains('-translate-x-full')) toggleSidebar();
+            }
         }
 
         // LÓGICA USUARIOS Y PERMISOS
@@ -263,11 +304,11 @@
                     const badge = u.role === 'ADMIN' ? 'bg-indigo-600' : 'bg-green-100 text-green-800';
                     tb.innerHTML += `<tr>
                         <td class="px-8 py-5 font-bold">${u.name}</td>
-                        <td class="px-8 py-5 text-xs">${u.email}</td>
+                        <td class="px-8 py-5 text-xs" style="text-transform: none;">${u.email}</td>
                         <td class="px-8 py-5 text-center"><span class="px-3 py-1 rounded-full text-[9px] font-black uppercase ${badge}">${u.role}</span></td>
                         <td class="px-8 py-5 text-center flex justify-center space-x-2">
-                            <button onclick="openPermisosModal('${doc.id}')" class="text-green-600 hover:text-green-800"><i class="fas fa-key"></i></button>
-                            <button onclick="deleteUser('${doc.id}')" class="text-red-400"><i class="fas fa-trash"></i></button>
+                            <button onclick="openPermisosModal('${doc.id}')" class="text-green-600 hover:text-green-800 transition"><i class="fas fa-key"></i></button>
+                            <button onclick="deleteUser('${doc.id}')" class="text-red-400 hover:text-red-600 transition"><i class="fas fa-trash"></i></button>
                         </td>
                     </tr>`;
                 });
@@ -278,19 +319,79 @@
         function updateUserRole(newRole) {
             const id = document.getElementById('modal-user-id').value;
             db.collection('users').doc(id).update({ role: newRole }).then(() => {
-                alert("Rango actualizado!");
+                alert("RANGO ACTUALIZADO!");
                 closePermisosModal();
             });
         }
-        function deleteUser(id) { if(confirm("¿Borrar usuario?")) db.collection('users').doc(id).delete(); }
+        function deleteUser(id) { if(confirm("¿BORRAR USUARIO DE FORMA PERMANENTE?")) db.collection('users').doc(id).delete(); }
 
         // OTROS CRUD
         function loadGroups() { db.collection('groups').onSnapshot(snap => { const tb = document.getElementById('groups-table-body'); tb.innerHTML = ''; snap.forEach(doc => { const g = doc.data(); tb.innerHTML += `<tr><td class="px-8 py-5 font-bold">${g.name}</td><td class="px-8 py-5 text-gray-500 text-xs">${g.description || ''}</td><td class="px-8 py-5 text-center font-bold text-green-600">${g.studentLimit || '10'}</td><td class="px-8 py-5 text-center"><button onclick="deleteGroup('${doc.id}')" class="text-red-400"><i class="fas fa-trash"></i></button></td></tr>`; }); }); }
-        function createNewGroup() { const n = document.getElementById('new-group-name').value; const l = document.getElementById('new-group-limit').value; db.collection('groups').add({ name: n, description: document.getElementById('new-group-desc').value, studentLimit: l, membersCount: 0 }); alert("Grupo creado"); }
-        function deleteGroup(id) { if(confirm("¿Borrar?")) db.collection('groups').doc(id).delete(); }
-        function loadCareers() { db.collection('careers').orderBy('name').onSnapshot(snap => { const tb = document.getElementById('careers-table-body'); tb.innerHTML = ''; snap.forEach(doc => { const c = doc.data(); tb.innerHTML += `<tr><td class="px-8 py-4 font-bold dark:text-gray-200">${c.name}</td><td class="px-8 py-4 text-center"><button onclick="deleteCareer('${doc.id}')" class="text-red-400"><i class="fas fa-trash"></i></button></td></tr>`; }); }); }
+        function createNewGroup() { const n = document.getElementById('new-group-name').value; const l = document.getElementById('new-group-limit').value; db.collection('groups').add({ name: n, description: document.getElementById('new-group-desc').value, studentLimit: l, membersCount: 0 }); alert("GRUPO CREADO"); }
+
+        async function deleteGroup(groupId) {
+            if (!confirm("¿BORRAR GRUPO? SE DESVINCULARÁN LOS USUARIOS Y SE BORRARÁN LOS ARCHIVOS.")) return;
+
+            try {
+                const batch = db.batch();
+
+                const usersSnap = await db.collection('users').where('groupId', '==', groupId).get();
+                usersSnap.forEach(doc => {
+                    batch.update(doc.ref, { groupId: null });
+                });
+
+                const filesSnap = await db.collection('files').where('groupId', '==', groupId).get();
+                const filesToDelete = [];
+                filesSnap.forEach(doc => {
+                    filesToDelete.push(doc.data());
+                    batch.delete(doc.ref);
+                });
+
+                batch.delete(db.collection('groups').doc(groupId));
+
+                await batch.commit();
+
+                for (const file of filesToDelete) {
+                    if (file.fileUrl) {
+                        try {
+                            await storage.refFromURL(file.fileUrl).delete();
+                        } catch (e) { console.error("Error al borrar archivo físico:", e); }
+                    }
+                }
+
+                alert("GRUPO ELIMINADO CORRECTAMENTE EN TODO EL SISTEMA");
+            } catch (err) {
+                alert("ERROR AL ELIMINAR GRUPO: " + err.message);
+            }
+        }
+
+        function loadCareers() {
+            db.collection('careers').orderBy('name').onSnapshot(snap => {
+                const tb = document.getElementById('careers-table-body');
+                tb.innerHTML = '';
+                snap.forEach(doc => {
+                    const c = doc.data();
+                    tb.innerHTML += `<tr>
+                        <td class="px-8 py-4 font-bold dark:text-gray-200">${c.name}</td>
+                        <td class="px-8 py-4 text-center">
+                            <button onclick="editCareer('${doc.id}', '${c.name}')" class="text-blue-500 hover:text-blue-700 transition">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+                });
+            });
+        }
         function createNewCareer() { const n = document.getElementById('new-career-name').value.trim(); if(!n) return; db.collection('careers').add({ name: n }); document.getElementById('new-career-name').value = ''; }
-        function deleteCareer(id) { if(confirm("¿Borrar?")) db.collection('careers').doc(id).delete(); }
+
+        function editCareer(id, currentName) {
+            const newName = prompt("EDITAR NOMBRE DE LA CARRERA:", currentName);
+            if (newName && newName.trim() !== "" && newName !== currentName) {
+                db.collection('careers').doc(id).update({ name: newName.trim() })
+                    .then(() => alert("CARRERA ACTUALIZADA"))
+                    .catch(err => alert("ERROR: " + err.message));
+            }
+        }
 
         async function registerUserManual() {
             const n = document.getElementById('reg-name').value.trim();
@@ -298,14 +399,14 @@
             const p = document.getElementById('reg-pass').value.trim();
             const r = document.getElementById('reg-role').value;
             const b = document.getElementById('reg-btn');
-            if(!n || !e || !p) return alert("Faltan datos");
+            if(!n || !e || !p) return alert("FALTAN DATOS");
             b.disabled = true; b.innerText = "PROCESANDO...";
             try {
                 const tempApp = firebase.initializeApp(firebaseConfig, "Temp" + Date.now());
                 const cred = await tempApp.auth().createUserWithEmailAndPassword(e, p);
                 await db.collection('users').doc(cred.user.uid).set({ id: cred.user.uid, name: n, email: e, role: r, profileImageUrl: "default", darkMode: false });
                 await tempApp.delete();
-                alert("Usuario creado exitosamente!");
+                alert("¡USUARIO CREADO EXITOSAMENTE!");
                 document.getElementById('reg-name').value=''; document.getElementById('reg-email').value=''; document.getElementById('reg-pass').value='';
             } catch (err) { alert(err.message); } finally { b.disabled = false; b.innerText = "REGISTRAR NUEVO"; }
         }
@@ -315,7 +416,7 @@
             const b = document.getElementById('notif-body').value.trim();
             const file = document.getElementById('notif-file-input').files[0];
             const btn = document.getElementById('notif-btn');
-            if(!t || !b) return alert("Completa título y mensaje");
+            if(!t || !b) return alert("COMPLETA TÍTULO Y MENSAJE");
             btn.disabled = true; btn.innerText = "ENVIANDO...";
             try {
                 let imgUrl = null; if(file) imgUrl = await uploadFile(file, 'notifications');
@@ -323,10 +424,36 @@
                 if(res.ok) {
                     const ts = new Date().toISOString().replace('T',' ').substr(0,19);
                     await db.collection('notifications').add({ title:t, message:b, imageUrl:imgUrl, timestamp:ts });
-                    alert("¡Notificación enviada!");
+                    alert("¡NOTIFICACIÓN ENVIADA!");
                     document.getElementById('notif-title').value=''; document.getElementById('notif-body').value=''; document.getElementById('notif-file-input').value='';
+                    document.getElementById('title-counter').innerText = '0/50';
+                    document.getElementById('body-counter').innerText = '0/200';
                 }
             } catch (err) { alert(err.message); } finally { btn.disabled = false; btn.innerText = "ENVIAR A TODOS"; }
+        }
+
+        function loadNotifHistory() {
+            db.collection('notifications').orderBy('timestamp', 'desc').onSnapshot(snap => {
+                const tb = document.getElementById('notif-history-body');
+                tb.innerHTML = '';
+                snap.forEach(doc => {
+                    const n = doc.data();
+                    tb.innerHTML += `<tr>
+                        <td class="px-8 py-4 text-xs font-mono text-gray-500">${n.timestamp || ''}</td>
+                        <td class="px-8 py-4 font-bold text-green-900 dark:text-white">${n.title}</td>
+                        <td class="px-8 py-4 text-xs">${n.message}</td>
+                        <td class="px-8 py-4 text-center">
+                            <button onclick="deleteNotification('${doc.id}')" class="text-red-400 hover:text-red-600 transition">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+                });
+            });
+        }
+
+        function deleteNotification(id) {
+            if(confirm("¿ELIMINAR DEL HISTORIAL?")) db.collection('notifications').doc(id).delete();
         }
 
         async function updateAdminProfile() {
@@ -338,7 +465,7 @@
                 const up = { name: document.getElementById('profile-name').value, phone: document.getElementById('profile-phone').value };
                 if(url) up.profileImageUrl = url;
                 await db.collection('users').doc(auth.currentUser.uid).update(up);
-                alert("¡Perfil actualizado!");
+                alert("¡PERFIL ACTUALIZADO!");
             } catch (e) { alert(e.message); } finally { btn.disabled = false; btn.innerText = "GUARDAR CAMBIOS"; }
         }
 
