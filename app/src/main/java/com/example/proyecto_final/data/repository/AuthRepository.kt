@@ -29,10 +29,8 @@ class AuthRepository {
                 return
             }
 
-            if (currentUser != null) {
-                onComplete(true, null)
-                if (userListener != null) return
-            }
+            // Remove existing listener before creating a new one to avoid duplicates or stale data
+            userListener?.remove()
 
             userListener = db.collection("users").document(firebaseUser.uid)
                 .addSnapshotListener { snapshot, e ->
@@ -42,8 +40,35 @@ class AuthRepository {
                     }
 
                     if (snapshot != null && snapshot.exists()) {
-                        currentUser = snapshot.toObject(UserModel::class.java)
-                        onComplete(true, null)
+                        val user = snapshot.toObject(UserModel::class.java)
+                        
+                        // VALIDACIÓN CRÍTICA: Si el usuario tiene un groupId, verificar si el grupo realmente existe
+                        if (user?.groupId != null) {
+                            db.collection("groups").document(user.groupId!!).get()
+                                .addOnSuccessListener { groupDoc ->
+                                    if (!groupDoc.exists()) {
+                                        // El grupo ya no existe, limpiar la referencia en el perfil del usuario
+                                        db.collection("users").document(firebaseUser.uid)
+                                            .update("groupId", null)
+                                            .addOnSuccessListener {
+                                                Log.d(TAG, "Grupo inexistente detectado. Se ha limpiado el groupId del usuario.")
+                                                currentUser = user.copy(groupId = null)
+                                                // Informamos específicamente que el grupo fue eliminado
+                                                onComplete(true, "GRUPO_ELIMINADO")
+                                            }
+                                    } else {
+                                        currentUser = user
+                                        onComplete(true, null)
+                                    }
+                                }
+                                .addOnFailureListener {
+                                    currentUser = user
+                                    onComplete(true, null)
+                                }
+                        } else {
+                            currentUser = user
+                            onComplete(true, null)
+                        }
                     } else {
                         onComplete(false, "Perfil no encontrado")
                     }
