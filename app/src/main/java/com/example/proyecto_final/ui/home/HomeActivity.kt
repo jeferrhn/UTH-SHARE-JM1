@@ -3,6 +3,8 @@ package com.example.proyecto_final.ui.home
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
@@ -39,6 +41,10 @@ class HomeActivity : AppCompatActivity() {
             startActivity(Intent(this, NotificationsActivity::class.java))
         }
 
+        binding.btnGoToGroups.setOnClickListener {
+            startActivity(Intent(this, CreateGroupActivity::class.java))
+        }
+
         FirebaseMessaging.getInstance().subscribeToTopic("all_users")
     }
 
@@ -49,22 +55,33 @@ class HomeActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         
-        // Carga inmediata si ya tenemos el usuario (Velocidad < 1s)
-        val cachedUser = AuthRepository.getCurrentUser()
-        if (cachedUser != null) {
-            updateUIBasedOnGroup()
-        }
-
-        AuthRepository.initializeCurrentUser { success, _ ->
+        AuthRepository.initializeCurrentUser { success, message ->
             runOnUiThread {
                 if (success) {
+                    if (message == "GRUPO_ELIMINADO") {
+                        showGroupDeletedDialog()
+                    }
                     updateUIBasedOnGroup()
-                } else if (cachedUser == null) {
-                    startActivity(Intent(this, LoginActivity::class.java))
-                    finish()
+                } else {
+                    val cachedUser = AuthRepository.getCurrentUser()
+                    if (cachedUser == null) {
+                        startActivity(Intent(this, LoginActivity::class.java))
+                        finish()
+                    }
                 }
             }
         }
+    }
+
+    private fun showGroupDeletedDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("GRUPO NO EXISTENTE")
+            .setMessage("EL GRUPO AL QUE PERTENECÍAS HA SIDO ELIMINADO. POR FAVOR, ASÍGNATE A UN NUEVO GRUPO.")
+            .setPositiveButton("VER GRUPOS") { _, _ ->
+                startActivity(Intent(this, CreateGroupActivity::class.java))
+            }
+            .setCancelable(false)
+            .show()
     }
 
     private fun updateUIBasedOnGroup() {
@@ -76,11 +93,11 @@ class HomeActivity : AppCompatActivity() {
 
             if (hasGroup) {
                 rvFeed.visibility = View.VISIBLE
-                tvNoGroupMessage.visibility = View.GONE
+                layoutNoGroup.visibility = View.GONE
                 startFilesListener(user?.groupId)
             } else {
                 rvFeed.visibility = View.GONE
-                tvNoGroupMessage.visibility = View.VISIBLE
+                layoutNoGroup.visibility = View.VISIBLE
                 adapter.updateFiles(emptyList())
             }
         }
@@ -109,11 +126,29 @@ class HomeActivity : AppCompatActivity() {
     private fun setupBottomNavigation() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_home -> true
-                R.id.nav_search -> { startActivity(Intent(this, SearchUserActivity::class.java)); false }
-                R.id.nav_upload -> { startActivity(Intent(this, UploadActivity::class.java)); false }
-                R.id.nav_groups -> { startActivity(Intent(this, CreateGroupActivity::class.java)); false }
-                R.id.nav_profile -> { startActivity(Intent(this, ProfileActivity::class.java)); false }
+                R.id.nav_home -> {
+
+                    if (this !is HomeActivity) {
+                        startActivity(Intent(this, HomeActivity::class.java))
+                    }
+                    true
+                }
+                R.id.nav_search -> { 
+                    startActivity(Intent(this, SearchUserActivity::class.java))
+                    false 
+                }
+                R.id.nav_upload -> { 
+                    startActivity(Intent(this, UploadActivity::class.java))
+                    false 
+                }
+                R.id.nav_groups -> { 
+                    startActivity(Intent(this, CreateGroupActivity::class.java))
+                    false 
+                }
+                R.id.nav_profile -> { 
+                    startActivity(Intent(this, ProfileActivity::class.java))
+                    false 
+                }
                 else -> false
             }
         }
