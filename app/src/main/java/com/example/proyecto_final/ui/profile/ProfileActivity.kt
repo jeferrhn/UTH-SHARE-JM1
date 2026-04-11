@@ -12,6 +12,7 @@ import com.bumptech.glide.Glide
 import com.example.proyecto_final.data.repository.AuthRepository
 import com.example.proyecto_final.databinding.ActivityProfileBinding
 import com.example.proyecto_final.ui.auth.LoginActivity
+import com.example.proyecto_final.ui.groups.CreateGroupActivity
 
 class ProfileActivity : AppCompatActivity() {
     private lateinit var binding: ActivityProfileBinding
@@ -47,6 +48,10 @@ class ProfileActivity : AppCompatActivity() {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mobil-application.com/")))
             }
 
+            btnAssignGroup.setOnClickListener {
+                startActivity(Intent(this@ProfileActivity, CreateGroupActivity::class.java))
+            }
+
             btnLogout.setOnClickListener { logout() }
         }
     }
@@ -66,12 +71,15 @@ class ProfileActivity : AppCompatActivity() {
         val user = AuthRepository.getCurrentUser() ?: return
         
         binding.apply {
-            tvProfileName.text = user.name
-            tvProfileEmail.text = user.email
-            tvProfileCareer.text = user.career.ifEmpty { "No asignada" }
-            tvProfilePhone.text = user.phone.ifEmpty { "No asignado" }
+            tvProfileName.text = user.name.uppercase()
+            tvProfileEmail.text = user.email.uppercase()
+            tvProfileCareer.text = user.career.ifEmpty { "NO ASIGNADA" }.uppercase()
+            tvProfilePhone.text = user.phone.ifEmpty { "NO ASIGNADO" }.uppercase()
             
             btnAdminPanel.visibility = if (user.role == "ADMIN") View.VISIBLE else View.GONE
+            
+            // Mostrar botón de asignar grupo solo si no tiene uno
+            btnAssignGroup.visibility = if (user.groupId.isNullOrEmpty()) View.VISIBLE else View.GONE
 
             // Carga de foto con fallback
             val photo = user.profileImageUrl.takeIf { !it.isNullOrBlank() && it != "default" }
