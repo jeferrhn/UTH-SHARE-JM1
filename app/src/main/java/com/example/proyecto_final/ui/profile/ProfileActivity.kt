@@ -17,7 +17,6 @@ import com.example.proyecto_final.ui.groups.CreateGroupActivity
 class ProfileActivity : AppCompatActivity() {
     private lateinit var binding: ActivityProfileBinding
     
-    // Icono por defecto (Sistema)
     private val DEFAULT_ICON = android.R.drawable.ic_menu_report_image
 
     private val editProfileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -32,10 +31,13 @@ class ProfileActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupUI()
+    }
+
+    override fun onStart() {
+        super.onStart()
         refreshData()
     }
 
-    // Configuración UI
     private fun setupUI() {
         binding.apply {
             btnEditProfile.setOnClickListener {
@@ -56,7 +58,6 @@ class ProfileActivity : AppCompatActivity() {
         }
     }
 
-    // Recargar datos
     private fun refreshData() {
         displayUserData()
         
@@ -66,7 +67,6 @@ class ProfileActivity : AppCompatActivity() {
         }
     }
 
-    // Mostrar datos
     private fun displayUserData() {
         val user = AuthRepository.getCurrentUser() ?: return
         
@@ -78,10 +78,9 @@ class ProfileActivity : AppCompatActivity() {
             
             btnAdminPanel.visibility = if (user.role == "ADMIN") View.VISIBLE else View.GONE
             
-            // Mostrar botón de asignar grupo solo si no tiene uno
+            // Si ya tiene un groupId, ocultamos el botón de asignar
             btnAssignGroup.visibility = if (user.groupId.isNullOrEmpty()) View.VISIBLE else View.GONE
 
-            // Carga de foto con fallback
             val photo = user.profileImageUrl.takeIf { !it.isNullOrBlank() && it != "default" }
             Glide.with(this@ProfileActivity)
                 .load(photo ?: DEFAULT_ICON)
@@ -91,7 +90,6 @@ class ProfileActivity : AppCompatActivity() {
         }
     }
 
-    // Cerrar sesión
     private fun logout() {
         AuthRepository.logout(this)
         startActivity(Intent(this, LoginActivity::class.java).apply {

@@ -18,7 +18,9 @@ object GroupsRepository {
     fun getGroups(onResult: (List<GroupModel>?) -> Unit) {
         db.collection("groups").get()
             .addOnSuccessListener { result ->
-                val groups = result.toObjects(GroupModel::class.java)
+                val groups = result.documents.mapNotNull { doc ->
+                    doc.toObject(GroupModel::class.java)?.copy(id = doc.id)
+                }
                 onResult(groups)
             }
             .addOnFailureListener {
@@ -26,7 +28,7 @@ object GroupsRepository {
             }
     }
 
-    /** Escucha los grupos en tiempo real (Instantáneo). */
+    /** Escucha los grupos en tiempo real. */
     fun listenGroups(onResult: (List<GroupModel>?) -> Unit): ListenerRegistration {
         return db.collection("groups")
             .addSnapshotListener { snapshot, e ->
@@ -35,7 +37,9 @@ object GroupsRepository {
                     onResult(null)
                     return@addSnapshotListener
                 }
-                val groups = snapshot?.toObjects(GroupModel::class.java)
+                val groups = snapshot?.documents?.mapNotNull { doc ->
+                    doc.toObject(GroupModel::class.java)?.copy(id = doc.id)
+                }
                 onResult(groups)
             }
     }
@@ -54,19 +58,16 @@ object GroupsRepository {
             val userSnapshot = transaction.get(userRef)
             val user = userSnapshot.toObject(UserModel::class.java)
 
-            if (user?.groupId != null) {
-                throw Exception("Ya perteneces a un grupo. Debes salir de él primero.")
+            if (user?.groupId != null && user.groupId.isNotEmpty()) {
+                throw Exception("YA PERTENECES A UN GRUPO. DEBES SALIR DE ÉL PRIMERO.")
             }
 
-            // Actualizar usuario con el nuevo groupId
             transaction.update(userRef, "groupId", groupId)
-            
-            // Incrementar contador de miembros del grupo
             transaction.update(groupRef, "membersCount", FieldValue.increment(1))
         }.addOnSuccessListener {
-            onResult(true, "Te has unido al grupo con éxito")
+            onResult(true, "TE HAS UNIDO AL GRUPO CON ÉXITO")
         }.addOnFailureListener { e ->
-            onResult(false, e.message ?: "Error al unirse al grupo")
+            onResult(false, e.message ?: "ERROR AL UNIRSE AL GRUPO")
         }
     }
 
