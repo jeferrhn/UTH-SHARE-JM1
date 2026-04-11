@@ -42,21 +42,39 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <TextView
-        android:id="@+id/tvNoGroupMessage"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/layoutNoGroup"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Únete a un grupo para ver el contenido"
-        android:textColor="@color/uth_green"
-        android:textSize="16sp"
-        android:textStyle="bold"
+        android:orientation="vertical"
         android:gravity="center"
         android:padding="24dp"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/layoutHeader" />
+        app:layout_constraintTop_toBottomOf="@id/layoutHeader">
+
+        <TextView
+            android:id="@+id/tvNoGroupMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ÚNETE A UN GRUPO PARA VER EL CONTENIDO"
+            android:textColor="@color/uth_green"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginBottom="16dp"/>
+
+        <Button
+            android:id="@+id/btnGoToGroups"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="VER GRUPOS"
+            android:backgroundTint="@color/uth_green"
+            android:textColor="@android:color/white"
+            android:paddingHorizontal="32dp"/>
+    </LinearLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavigation"
