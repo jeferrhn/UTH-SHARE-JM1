@@ -17,16 +17,16 @@
             android:id="@+id/tvGroupName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Nombre del Grupo"
+            android:text="NOMBRE DEL GRUPO"
+            android:textColor="#1A237E"
             android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="#1A237E"/>
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvGroupDescription"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Descripción del grupo..."
+            android:text="DESCRIPCIÓN DEL GRUPO..."
             android:textSize="14sp"
             android:layout_marginTop="4dp"
             android:textColor="#666666"/>
@@ -35,7 +35,7 @@
             android:id="@+id/tvMemberCount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="0 miembros"
+            android:text="0 MIEMBROS"
             android:textSize="12sp"
             android:layout_marginTop="8dp"
             android:textColor="@android:color/darker_gray"/>
