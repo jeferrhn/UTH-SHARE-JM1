@@ -11,6 +11,7 @@ import com.example.proyecto_final.data.repository.AuthRepository
 import com.example.proyecto_final.data.repository.GroupsRepository
 import com.example.proyecto_final.databinding.ItemGroupBinding
 import com.google.firebase.firestore.FirebaseFirestore
+import java.util.Locale
 
 class GroupAdapter(
     private var groups: List<GroupModel>,
@@ -32,11 +33,14 @@ class GroupAdapter(
         val context = holder.itemView.context
 
         holder.binding.apply {
-            tvGroupName.text = group.name
-            tvGroupDescription.text = group.description
-            tvMemberCount.text = "${group.membersCount} miembros"
+            // Convertir toda la información a MAYÚSCULAS
+            tvGroupName.text = group.name.uppercase(Locale.getDefault())
+            tvGroupDescription.text = group.description.uppercase(Locale.getDefault())
+            tvMemberCount.text = "${group.membersCount} MIEMBROS"
+
 
             // Ver integrantes
+            btnViewMembers.text = "VER INTEGRANTES"
             btnViewMembers.setOnClickListener {
                 showMembersDialog(group.id, group.name, context)
             }
@@ -52,7 +56,7 @@ class GroupAdapter(
                             AuthRepository.initializeCurrentUser { _, _ -> onActionSuccess() }
                         } else {
                             btnJoinGroup.isEnabled = true
-                            Toast.makeText(context, "Error al salir del grupo", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "ERROR AL SALIR DEL GRUPO", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -61,11 +65,11 @@ class GroupAdapter(
                 btnJoinGroup.setBackgroundColor(Color.parseColor("#1A237E"))
                 btnJoinGroup.setOnClickListener {
                     if (currentUser?.groupId != null) {
-                        Toast.makeText(context, "Ya estás en otro grupo. Sal primero.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "YA ESTÁS EN OTRO GRUPO. SAL PRIMERO.", Toast.LENGTH_SHORT).show()
                     } else if (currentUser != null) {
                         btnJoinGroup.isEnabled = false
                         GroupsRepository.joinGroup(currentUser.id, group.id) { success, message ->
-                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, message.uppercase(Locale.getDefault()), Toast.LENGTH_SHORT).show()
                             if (success) {
                                 AuthRepository.initializeCurrentUser { _, _ -> onActionSuccess() }
                             } else {
@@ -80,7 +84,7 @@ class GroupAdapter(
 
     private fun showMembersDialog(groupId: String, groupName: String, context: android.content.Context) {
         val loadingDialog = AlertDialog.Builder(context)
-            .setMessage("Cargando integrantes...")
+            .setMessage("CARGANDO INTEGRANTES...")
             .setCancelable(false)
             .create()
         
@@ -92,22 +96,22 @@ class GroupAdapter(
             .get()
             .addOnSuccessListener { querySnapshot ->
                 loadingDialog.dismiss()
-                val memberNames = querySnapshot.documents.mapNotNull { it.getString("name") }
+                val memberNames = querySnapshot.documents.mapNotNull { it.getString("name")?.uppercase(Locale.getDefault()) }
                 val membersListText = if (memberNames.isEmpty()) {
-                    "Este grupo aún no tiene integrantes."
+                    "ESTE GRUPO AÚN NO TIENE INTEGRANTES."
                 } else {
                     memberNames.joinToString("\n• ", prefix = "• ")
                 }
 
                 AlertDialog.Builder(context)
-                    .setTitle("Integrantes de $groupName")
+                    .setTitle("INTEGRANTES DE ${groupName.uppercase(Locale.getDefault())}")
                     .setMessage(membersListText)
-                    .setPositiveButton("Entendido", null)
+                    .setPositiveButton("ENTENDIDO", null)
                     .show()
             }
             .addOnFailureListener {
                 loadingDialog.dismiss()
-                Toast.makeText(context, "Error al obtener la lista", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "ERROR AL OBTENER LA LISTA", Toast.LENGTH_SHORT).show()
             }
     }
 
